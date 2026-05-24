@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
+import { useLang } from "../context/LanguageContext";
 
 export default function RestaurantDetail() {
   const { id } = useParams();
   const [restaurant, setRestaurant] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useLang();
 
   useEffect(() => {
     Promise.all([
@@ -98,21 +100,21 @@ export default function RestaurantDetail() {
                 {restaurant.isCertified && (
                   <span className="bg-white border border-accent-green text-accent-green text-sm font-semibold px-3 py-1.5 rounded-md">
                     <i className="fa-solid fa-check-circle mr-1"></i>
-                    衛生認証（市指定）
+                    {t("bystandards")}
                   </span>
                 )}
                 {restaurant.hasJPMenu && (
                   <span className="bg-bg-main text-text-secondary text-sm font-semibold px-3 py-1.5 rounded-md">
-                    日本語メニューあり
+                    {t("jpMenuBadge")}
                   </span>
                 )}
                 {restaurant.hasJPStaff && (
                   <span className="bg-bg-main text-text-secondary text-sm font-semibold px-3 py-1.5 rounded-md">
-                    日本語対応スタッフ在籍
+                    {t("jpStaff")}
                   </span>
                 )}
                 <span className="bg-bg-main text-text-secondary text-sm font-semibold px-3 py-1.5 rounded-md">
-                  現金のみ
+                  {t("cashOnly")}
                 </span>
               </div>
 
@@ -121,17 +123,17 @@ export default function RestaurantDetail() {
                 {[
                   {
                     icon: "fa-clock",
-                    label: "営業時間",
+                    label: t("openHours"),
                     value: restaurant.openHours || "06:00 - 21:00",
                   },
                   {
                     icon: "fa-phone",
-                    label: "電話番号",
+                    label: t("phone"),
                     value: restaurant.phone || "-",
                   },
                   {
                     icon: "fa-yen-sign",
-                    label: "予算",
+                    label: t("budget"),
                     value: restaurant.priceRange || "-",
                   },
                 ].map(({ icon, label, value }) => (
@@ -151,12 +153,10 @@ export default function RestaurantDetail() {
             {/* Menu */}
             <div className="pb-10 mb-10 border-b border-border-color">
               <h2 className="text-2xl font-semibold mb-6">
-                日本人へのおすすめメニュー
+                {t("recommended_menu")}
               </h2>
               {menuItems.length === 0 ? (
-                <p className="text-text-secondary">
-                  メニュー情報がまだありません
-                </p>
+                <p className="text-text-secondary">{t("noMenu")}</p>
               ) : (
                 menuItems.map((item) => (
                   <div
@@ -172,7 +172,7 @@ export default function RestaurantDetail() {
                       </p>
                       <div className="flex items-center gap-1 mt-2">
                         <span className="text-xs text-text-secondary mr-1">
-                          辛さ:
+                          {t("spicy")}:
                         </span>
                         {[1, 2, 3].map((n) => (
                           <i
@@ -198,9 +198,9 @@ export default function RestaurantDetail() {
             <div>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-semibold">
-                  口コミ・評価{" "}
+                  {t("reviews")}{" "}
                   <span className="text-base font-normal text-text-secondary">
-                    (日本人レビュー {restaurant.reviewCount || 0}件)
+                    ({t("jpReviews")} {restaurant.reviewCount || 0}件)
                   </span>
                 </h2>
               </div>
@@ -208,7 +208,7 @@ export default function RestaurantDetail() {
                 レビュー機能は近日公開予定です
               </p>
               <button className="btn-secondary w-full py-4 text-base mt-6">
-                すべてのレビューを読む
+                {t("readAllReviews")}
               </button>
             </div>
           </div>
@@ -218,14 +218,14 @@ export default function RestaurantDetail() {
             <div className="sticky top-24">
               {/* Booking Widget */}
               <div className="bg-bg-surface rounded-md shadow-lg p-8 border border-border-color mb-6">
-                <h3 className="text-2xl font-semibold mb-1">予約する</h3>
+                <h3 className="text-2xl font-semibold mb-1">{t("bookNow")}</h3>
                 <p className="text-text-secondary text-sm mb-6">
-                  このお店はオンライン予約が可能です
+                  {t("bookSub")}
                 </p>
 
                 <div className="bg-bg-main rounded-sm p-4 mb-6">
                   <div className="flex justify-between mb-2">
-                    <span className="font-semibold">おまかせコース</span>
+                    <span className="font-semibold">{t("omakase")}</span>
                     <span className="font-semibold">500,000VND〜</span>
                   </div>
                   <ul className="text-sm text-text-secondary list-disc pl-4 space-y-1">
@@ -242,12 +242,10 @@ export default function RestaurantDetail() {
                   to={`/booking/${restaurant._id}`}
                   className="btn-primary w-full py-4 text-base shadow-[0_8px_20px_rgba(218,41,28,0.3)] flex items-center justify-center"
                 >
-                  予約手続きへ進む
+                  {t("proceedBook")}
                 </Link>
                 <p className="text-xs text-center text-text-secondary mt-3 leading-relaxed">
-                  即時予約ではありません。
-                  <br />
-                  店舗からの確認をもって確定します。
+                  {t("bookNote")}
                 </p>
               </div>
 
@@ -266,7 +264,7 @@ export default function RestaurantDetail() {
                     className="text-primary font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-80 transition-all"
                   >
                     <i className="fa-solid fa-map-location-dot"></i>
-                    Google Mapsで開く
+                    {t("openGMaps")}
                   </a>
                 </div>
               </div>

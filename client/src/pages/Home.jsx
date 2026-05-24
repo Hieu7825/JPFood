@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
+import { useLang } from "../context/LanguageContext";
 
 export default function Home() {
   const [restaurants, setRestaurants] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const { t } = useLang();
 
   useEffect(() => {
     api.get("/restaurants").then((res) => setRestaurants(res.data.restaurants));
@@ -35,13 +37,12 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6 flex items-center gap-16">
           <div className="flex-1 animate-fade-in">
             <h1 className="text-5xl font-bold leading-tight mb-6 text-text-main">
-              ハノイで最高の
+              {t("heroTitle")}
               <br />
-              <span className="text-primary">ベトナム料理</span>を見つけよう
+              <span className="text-primary">{t("heroTitle2")}</span>
             </h1>
             <p className="text-lg text-text-secondary mb-8 max-w-lg">
-              日本人の口に合う、清潔で美味しいレストランだけを厳選しました。
-              接待や出張でも安心です。
+              {t("heroSubtitle")}
             </p>
 
             <form
@@ -57,12 +58,12 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               <button type="submit" className="btn-primary px-8 py-3">
-                検索する
+                {t("searchBtn")}
               </button>
             </form>
 
             <div className="flex items-center gap-2 mt-4 text-sm text-text-secondary flex-wrap">
-              <span>人気の検索キーワード:</span>
+              <span>{t("popularTags")}</span>
               {["フォー", "ホーアンキエム周辺", "接待向き"].map((tag) => (
                 <button
                   key={tag}
@@ -100,10 +101,8 @@ export default function Home() {
       <section className="max-w-6xl mx-auto px-6 py-16">
         <div className="flex justify-between items-end mb-8">
           <div>
-            <h2 className="text-2xl font-semibold">料理カテゴリー</h2>
-            <p className="text-text-secondary mt-1">
-              気分に合わせて選びましょう
-            </p>
+            <h2 className="text-2xl font-semibold">{t("categoryTitle")}</h2>
+            <p className="text-text-secondary mt-1">{t("categorySub")}</p>
           </div>
         </div>
         <div className="flex justify-between">
@@ -129,13 +128,11 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex justify-between items-end mb-8">
             <div>
-              <h2 className="text-2xl font-semibold">日本人駐在員のおすすめ</h2>
-              <p className="text-text-secondary mt-1">
-                衛生面や日本語対応で評価の高いレストラン
-              </p>
+              <h2 className="text-2xl font-semibold">{t("recommendTitle")}</h2>
+              <p className="text-text-secondary mt-1">{t("recommendSub")}</p>
             </div>
             <Link to="/search" className="btn-secondary px-5 py-2 text-sm">
-              もっと見る
+              {t("viewMore")}
             </Link>
           </div>
 
@@ -161,15 +158,17 @@ export default function Home() {
             © 2026 JP Food. All rights reserved.
           </p>
           <div className="flex gap-8">
-            {["利用規約", "プライバシーポリシー", "お問い合わせ"].map((t) => (
-              <a
-                key={t}
-                href="#"
-                className="text-text-secondary text-sm hover:text-primary transition-colors"
-              >
-                {t}
-              </a>
-            ))}
+            {["利用規約", "プライバシーポリシー", "お問い合わせ"].map(
+              (label) => (
+                <a
+                  key={label}
+                  href="#"
+                  className="text-text-secondary text-sm hover:text-primary transition-colors"
+                >
+                  {label}
+                </a>
+              ),
+            )}
           </div>
         </div>
       </footer>

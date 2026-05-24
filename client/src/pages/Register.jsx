@@ -3,10 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../api/axios";
 import useAuthStore from "../store/authStore";
+import { useLang } from "../context/LanguageContext";
 
 export default function Register() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
+  const { t } = useLang();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -15,13 +17,11 @@ export default function Register() {
   });
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (form.password !== form.confirmPassword)
       return toast.error("パスワードが一致しません");
     if (form.password.length < 6)
       return toast.error("パスワードは6文字以上必要です");
-
     setLoading(true);
     try {
       const { data } = await api.post("/auth/register", {
@@ -46,31 +46,31 @@ export default function Register() {
           <div className="mb-8">
             <i className="fa-solid fa-bowl-rice text-5xl text-primary mb-4 block"></i>
             <h1 className="text-3xl font-bold text-text-main">JP Food</h1>
-            <p className="text-text-secondary mt-1">アカウントを作成する</p>
+            <p className="text-text-secondary mt-1">{t("registerTitle")}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="text-left space-y-5">
+          <div className="text-left space-y-5">
             {[
               {
-                label: "お名前",
+                label: t("nameLabel"),
                 key: "name",
                 type: "text",
                 ph: "Nguyen Van A",
               },
               {
-                label: "メールアドレス",
+                label: t("emailLabel"),
                 key: "email",
                 type: "email",
                 ph: "example@email.com",
               },
               {
-                label: "パスワード",
+                label: t("passwordLabel"),
                 key: "password",
                 type: "password",
                 ph: "••••••••",
               },
               {
-                label: "パスワード確認",
+                label: t("confirmPass"),
                 key: "confirmPassword",
                 type: "password",
                 ph: "••••••••",
@@ -86,23 +86,23 @@ export default function Register() {
                   placeholder={ph}
                   value={form[key]}
                   onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                  required
                 />
               </div>
             ))}
 
             <button
-              type="submit"
+              type="button"
+              onClick={handleSubmit}
               disabled={loading}
               className="btn-primary w-full py-4 text-base disabled:opacity-60"
             >
-              {loading ? "登録中..." : "新規登録"}
+              {loading ? t("registering") : t("registerBtn")}
             </button>
-          </form>
+          </div>
 
           <div className="flex items-center my-6 text-text-secondary text-sm">
             <div className="flex-1 border-b border-border-color"></div>
-            <span className="mx-4">または</span>
+            <span className="mx-4">{t("orRegister")}</span>
             <div className="flex-1 border-b border-border-color"></div>
           </div>
 
@@ -112,13 +112,13 @@ export default function Register() {
               className="w-5 h-5"
               alt="Google"
             />
-            Google で登録
+            {t("googleRegister")}
           </button>
 
           <p className="text-sm text-center mt-6 text-text-secondary">
-            すでにアカウントをお持ちですか？{" "}
+            {t("hasAccount")}{" "}
             <Link to="/login" className="text-primary font-semibold">
-              ログイン
+              {t("loginLink")}
             </Link>
           </p>
         </div>

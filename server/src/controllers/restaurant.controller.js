@@ -1,21 +1,30 @@
+// server/src/controllers/restaurant.controller.js
 const Restaurant = require("../models/Restaurant");
 const MenuItem = require("../models/MenuItem");
+const Review = require("../models/Review");
 
-// GET /api/restaurants  (search + filter)
 exports.getRestaurants = async (req, res) => {
   try {
-    const { q, category, isCertified, hasJPMenu, sort } = req.query;
+    const { q, category, isCertified, hasJPMenu, hasJPStaff, tags, sort } =
+      req.query;
     const filter = { status: "approved" };
 
-    if (q)
+    if (q) {
       filter.$or = [
         { name: { $regex: q, $options: "i" } },
         { nameJP: { $regex: q, $options: "i" } },
         { address: { $regex: q, $options: "i" } },
+        { description: { $regex: q, $options: "i" } },
+        { descriptionJP: { $regex: q, $options: "i" } },
+        { category: { $regex: q, $options: "i" } },
+        { tags: { $regex: q, $options: "i" } },
       ];
+    }
+    if (isCertified === "true") filter.isCertified = true;
+    if (hasJPMenu === "true") filter.hasJPMenu = true;
+    if (hasJPStaff === "true") filter.hasJPStaff = true;
     if (category) filter.category = category;
-    if (isCertified) filter.isCertified = true;
-    if (hasJPMenu) filter.hasJPMenu = true;
+    if (tags) filter.tags = { $in: tags.split(",") };
 
     const sortObj = sort === "rating" ? { avgRating: -1 } : { createdAt: -1 };
 
@@ -26,7 +35,6 @@ exports.getRestaurants = async (req, res) => {
   }
 };
 
-// GET /api/restaurants/:id
 exports.getRestaurantById = async (req, res) => {
   try {
     const restaurant = await Restaurant.findById(req.params.id).populate(
@@ -40,7 +48,6 @@ exports.getRestaurantById = async (req, res) => {
   }
 };
 
-// POST /api/restaurants  (store_owner)
 exports.createRestaurant = async (req, res) => {
   try {
     const restaurant = await Restaurant.create({
@@ -53,12 +60,11 @@ exports.createRestaurant = async (req, res) => {
   }
 };
 
-// PUT /api/restaurants/:id  (store_owner)
 exports.updateRestaurant = async (req, res) => {
   try {
     const restaurant = await Restaurant.findOneAndUpdate(
       { _id: req.params.id, owner: req.user._id },
-      { ...req.body, status: "pending" }, // Reset sang pending sau khi sửa
+      { ...req.body, status: "pending" },
       { new: true, runValidators: true },
     );
     if (!restaurant)

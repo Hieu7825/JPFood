@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
+import { useLang } from "../context/LanguageContext";
 
 export default function SearchResults() {
   const [searchParams] = useSearchParams();
@@ -12,6 +13,7 @@ export default function SearchResults() {
     hasJPMenu: false,
     sort: "newest",
   });
+  const { t } = useLang();
 
   const q = searchParams.get("q") || "";
 
@@ -41,7 +43,7 @@ export default function SearchResults() {
           {/* Sidebar Filter */}
           <aside className="bg-bg-surface rounded-md p-6 shadow-sm h-fit sticky top-24">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-lg font-semibold">フィルター</h2>
+              <h2 className="text-lg font-semibold">{t("filterTitle")}</h2>
               <button
                 onClick={() =>
                   setFilters({
@@ -52,19 +54,19 @@ export default function SearchResults() {
                 }
                 className="text-primary text-sm"
               >
-                クリア
+                {t("filterClear")}
               </button>
             </div>
 
             {/* 安心基準 */}
-            <FilterGroup title="安心基準">
+            <FilterGroup title={t("safetyStandard")}>
               <Checkbox
-                label="衛生認証取得済み"
+                label={t("certified")}
                 checked={filters.isCertified}
                 onChange={() => toggleFilter("isCertified")}
               />
               <Checkbox
-                label="日本語メニューあり"
+                label={t("jpMenu")}
                 checked={filters.hasJPMenu}
                 onChange={() => toggleFilter("hasJPMenu")}
               />
@@ -76,7 +78,7 @@ export default function SearchResults() {
             </FilterGroup>
 
             {/* カテゴリー */}
-            <FilterGroup title="カテゴリー">
+            <FilterGroup title={t("jpMenu")}>
               {["フォー (Phở)", "ブンチャー", "バインミー", "ベトナム定食"].map(
                 (label) => (
                   <Checkbox
@@ -104,10 +106,11 @@ export default function SearchResults() {
             </FilterGroup>
 
             {/* 並び替え */}
-            <FilterGroup title="並び替え">
+            <FilterGroup title={t("sortBy")}>
               {[
-                { value: "newest", label: "おすすめ順" },
-                { value: "rating", label: "評価が高い順" },
+                { value: "newest", label: t("recommended") },
+                { value: "rating", label: t("highRating") },
+                { value: "distance", label: t("nearest") },
               ].map(({ value, label }) => (
                 <label
                   key={value}
@@ -127,7 +130,7 @@ export default function SearchResults() {
             </FilterGroup>
 
             <button className="btn-primary w-full py-2.5 text-sm mt-2">
-              適用する
+              {t("applyFilter")}
             </button>
           </aside>
 
@@ -135,13 +138,15 @@ export default function SearchResults() {
           <main>
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-semibold">
-                {q ? `「${q}」の検索結果` : "すべての店舗"}{" "}
+                {q ? `「${q}」${t("searchResult")}` : t("allStores")}{" "}
                 <span className="text-text-secondary font-normal text-base">
                   ({restaurants.length}件)
                 </span>
               </h2>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-text-secondary">並び替え:</span>
+                <span className="text-sm text-text-secondary">
+                  {t("sortBy")}:
+                </span>
                 <select
                   className="border border-border-color rounded-sm px-3 py-2 text-sm outline-none font-sans bg-bg-surface"
                   value={filters.sort}
@@ -149,9 +154,9 @@ export default function SearchResults() {
                     setFilters((f) => ({ ...f, sort: e.target.value }))
                   }
                 >
-                  <option value="newest">おすすめ順</option>
-                  <option value="rating">評価が高い順</option>
-                  <option value="distance">現在地から近い順</option>
+                  <option value="newest">{t("recommended")}</option>
+                  <option value="rating">{t("highRating")}</option>
+                  <option value="distance">{t("nearest")}</option>
                 </select>
               </div>
             </div>
@@ -159,17 +164,13 @@ export default function SearchResults() {
             {loading ? (
               <div className="text-center py-20 text-text-secondary">
                 <i className="fa-solid fa-spinner fa-spin text-3xl mb-3 block text-primary"></i>
-                読み込み中...
+                {t("loading")}
               </div>
             ) : restaurants.length === 0 ? (
               <div className="text-center py-20 text-text-secondary">
                 <i className="fa-solid fa-magnifying-glass text-5xl mb-4 block opacity-30"></i>
-                <p className="text-lg font-medium">
-                  条件に一致する店舗が見つかりません
-                </p>
-                <p className="text-sm mt-2">
-                  フィルターを変更してお試しください
-                </p>
+                <p className="text-lg font-medium">{t("noResult")}</p>
+                <p className="text-sm mt-2">{t("noResultSub")}</p>
               </div>
             ) : (
               <div className="space-y-6">

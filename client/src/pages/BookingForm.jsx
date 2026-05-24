@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
+import { useLang } from "../context/LanguageContext";
 
 const TIMES = [
   "18:00",
@@ -19,6 +20,7 @@ export default function BookingForm() {
   const { restaurantId } = useParams();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const { t } = useLang();
 
   const today = new Date();
   const dates = Array.from({ length: 5 }, (_, i) => {
@@ -35,7 +37,15 @@ export default function BookingForm() {
     note: "",
   });
 
-  const dayLabels = ["日", "月", "火", "水", "木", "金", "土"];
+  const dayLabels = [
+    t("日"),
+    t("月"),
+    t("火"),
+    t("水"),
+    t("木"),
+    t("金"),
+    t("土"),
+  ];
 
   const handleSubmit = async () => {
     if (!form.date || !form.time || !form.partySize || !form.courseType) {
@@ -63,7 +73,7 @@ export default function BookingForm() {
             {/* Date */}
             <div className="mb-10">
               <label className="block font-semibold text-base mb-4">
-                日付を選択 <span className="text-primary">*</span>
+                {t("selectDate")} <span className="text-primary">*</span>
               </label>
               <div className="grid grid-cols-5 gap-3">
                 {dates.map((d, i) => {
@@ -82,9 +92,9 @@ export default function BookingForm() {
                     >
                       <span className="text-xs opacity-80">
                         {i === 0
-                          ? "今日"
+                          ? t("today")
                           : i === 1
-                            ? "明日"
+                            ? t("tomorrow")
                             : dayLabels[d.getDay()]}
                       </span>
                       <span className="text-2xl font-bold">{d.getDate()}</span>
@@ -97,21 +107,21 @@ export default function BookingForm() {
             {/* Time */}
             <div className="mb-10">
               <label className="block font-semibold text-base mb-4">
-                時間を選択 <span className="text-primary">*</span>
+                {t("selectTime")} <span className="text-primary">*</span>
               </label>
               <div className="grid grid-cols-4 gap-4">
-                {TIMES.map((t) => (
+                {TIMES.map((time) => (
                   <button
-                    key={t}
-                    onClick={() => setForm({ ...form, time: t })}
+                    key={time}
+                    onClick={() => setForm({ ...form, time })}
                     className={`py-3.5 text-center rounded-sm border font-medium transition-all
                       ${
-                        form.time === t
+                        form.time === time
                           ? "bg-primary text-white border-primary shadow-[0_4px_12px_rgba(218,41,28,0.2)]"
                           : "bg-bg-surface border-border-color hover:border-primary hover:text-primary"
                       }`}
                   >
-                    {t}
+                    {time}
                   </button>
                 ))}
               </div>
@@ -120,7 +130,7 @@ export default function BookingForm() {
             {/* Party Size */}
             <div className="mb-10">
               <label className="block font-semibold text-base mb-4">
-                人数 <span className="text-primary">*</span>
+                {t("partySize")} <span className="text-primary">*</span>
               </label>
               <div className="inline-flex items-center border border-border-color rounded-md p-2 gap-2">
                 <button
@@ -154,19 +164,19 @@ export default function BookingForm() {
             {/* Course */}
             <div className="mb-10">
               <label className="block font-semibold text-base mb-4">
-                コース選択 <span className="text-primary">*</span>
+                {t("selectOnly")} <span className="text-primary">*</span>
               </label>
               {[
                 {
                   value: "omakase",
-                  title: "お任せコース（飲み物込み）",
-                  desc: "接待や懇親会に最適。人気のベトナム料理を集めたセットメニューです。",
+                  title: t("omakaseCourse"),
+                  desc: t("omakaseDesc"),
                   price: "500,000 VND / 人",
                 },
                 {
                   value: "seat_only",
-                  title: "席のみ予約",
-                  desc: "メニューはご来店時に店舗でお決めいただけます。",
+                  title: t("seatOnly"),
+                  desc: t("seatOnlyDesc"),
                   price: null,
                 },
               ].map(({ value, title, desc, price }) => (
@@ -206,7 +216,7 @@ export default function BookingForm() {
             {/* Note */}
             <div>
               <label className="block font-semibold text-base mb-4">
-                特別なご要望（任意）
+                {t("specialRequest")}
               </label>
               <textarea
                 className="input-field min-h-[120px] resize-y rounded-md"
@@ -221,28 +231,28 @@ export default function BookingForm() {
           <div className="sticky top-24 h-fit">
             <div className="bg-bg-surface rounded-lg p-8 shadow-sm border border-border-color">
               <h3 className="text-2xl font-semibold pb-4 mb-6 border-b border-border-color">
-                ご予約内容
+                {t("reservationNote")}
               </h3>
 
               <div className="space-y-4 mb-6">
                 {[
                   {
                     icon: "fa-calendar",
-                    label: "日時",
+                    label: t("selectDate"),
                     value: `${form.date} ${form.time}`,
                   },
                   {
                     icon: "fa-users",
-                    label: "人数",
+                    label: t("partySize"),
                     value: `${form.partySize}名様`,
                   },
                   {
                     icon: "fa-utensils",
-                    label: "コース",
+                    label: t("selectOnly"),
                     value:
                       form.courseType === "omakase"
-                        ? "お任せコース"
-                        : "席のみ予約",
+                        ? t("omakase")
+                        : t("seatOnly"),
                   },
                 ].map(({ icon, label, value }) => (
                   <div
@@ -260,7 +270,9 @@ export default function BookingForm() {
               {form.courseType === "omakase" && (
                 <div className="border-t-2 border-dashed border-border-color pt-6 mb-8">
                   <div className="flex justify-between items-center">
-                    <span className="text-lg font-semibold">概算合計</span>
+                    <span className="text-lg font-semibold">
+                      {t("totalEst")}
+                    </span>
                     <span className="text-2xl font-bold text-primary">
                       {(500000 * form.partySize).toLocaleString()} VND
                     </span>
@@ -280,12 +292,10 @@ export default function BookingForm() {
                 disabled={loading}
                 className="btn-primary w-full py-4 text-lg shadow-[0_8px_20px_rgba(218,41,28,0.3)] disabled:opacity-60"
               >
-                {loading ? "送信中..." : "予約リクエストを送信"}
+                {loading ? t("sending") : t("sendRequest")}
               </button>
               <p className="text-xs text-center text-text-secondary mt-3 leading-relaxed">
-                こちらはリクエスト予約です。
-                <br />
-                店舗から確定の連絡にて予約完了となります。
+                {t("bookingNote")}
               </p>
             </div>
           </div>

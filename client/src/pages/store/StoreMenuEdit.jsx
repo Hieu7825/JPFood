@@ -1,16 +1,18 @@
+// client/src/pages/store/StoreMenuEdit.jsx
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api/axios";
-import { StoreSidebar } from "./StoreDashboard";
 import useAuthStore from "../../store/authStore";
+import { StoreSidebar } from "./StoreDashboard";
 
 export default function StoreMenuEdit() {
-  const { user } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
   const [restaurant, setRestaurant] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
   const [saving, setSaving] = useState(false);
   const [translating, setTranslating] = useState(false);
-
   const [info, setInfo] = useState({
     name: "",
     phone: "",
@@ -19,8 +21,13 @@ export default function StoreMenuEdit() {
     descriptionJP: "",
   });
 
+  const handleLogout = () => {
+    logout();
+    toast.success("ログアウトしました");
+    navigate("/login");
+  };
+
   useEffect(() => {
-    // Lấy restaurant của owner hiện tại
     api
       .get("/restaurants/my")
       .then((res) => {
@@ -38,13 +45,10 @@ export default function StoreMenuEdit() {
 
     api
       .get("/restaurants/my/menu")
-      .then((res) => {
-        setMenuItems(res.data.menuItems || []);
-      })
+      .then((res) => setMenuItems(res.data.menuItems || []))
       .catch(() => {});
   }, []);
 
-  // AI Translation (gọi thẳng Anthropic API từ server)
   const handleTranslate = async () => {
     if (!info.description)
       return toast.error("ベトナム語の説明を入力してください");
@@ -115,7 +119,6 @@ export default function StoreMenuEdit() {
           await api.put(`/menu/${item._id}`, item);
         }
       }
-      // Refresh
       const res = await api.get("/restaurants/my/menu");
       setMenuItems(res.data.menuItems || []);
       toast.success("メニューを保存しました！");
@@ -129,11 +132,23 @@ export default function StoreMenuEdit() {
   return (
     <div className="min-h-screen bg-[#F8F9FA]">
       <nav className="bg-bg-surface border-b border-border-color h-[70px] flex items-center px-10">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-1">
           <i className="fa-solid fa-shop text-primary text-xl"></i>
           <span className="font-bold text-lg">
             店舗管理システム — {restaurant?.name || "..."}
           </span>
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-text-secondary">
+            オーナー: {user?.name}
+          </span>
+          <button
+            onClick={handleLogout}
+            className="btn-secondary px-4 py-2 text-sm"
+          >
+            <i className="fa-solid fa-arrow-right-from-bracket mr-2"></i>
+            ログアウト
+          </button>
         </div>
       </nav>
 
@@ -196,7 +211,7 @@ export default function StoreMenuEdit() {
               />
             </div>
 
-            {/* AI Translation Box */}
+            {/* AI Translation */}
             <div>
               <label className="block font-semibold text-sm mb-3">
                 お店の紹介
@@ -221,7 +236,6 @@ export default function StoreMenuEdit() {
                       }
                     />
                   </div>
-
                   <div className="flex justify-center">
                     <button
                       onClick={handleTranslate}
@@ -235,7 +249,6 @@ export default function StoreMenuEdit() {
                       )}
                     </button>
                   </div>
-
                   <div>
                     <p className="text-xs text-text-secondary font-semibold mb-2">
                       日本語（翻訳済み）
@@ -261,7 +274,7 @@ export default function StoreMenuEdit() {
             </div>
           </div>
 
-          {/* Menu Management */}
+          {/* Menu */}
           <div className="bg-bg-surface rounded-lg p-8 shadow-sm border border-border-color">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-semibold">メニュー管理</h2>
@@ -311,7 +324,6 @@ export default function StoreMenuEdit() {
 function MenuItemRow({ item, onChange, onDelete }) {
   return (
     <div className="flex items-start gap-6 p-6 border border-border-color rounded-md hover:border-primary/30 transition-all">
-      {/* Image placeholder */}
       <div className="w-24 h-24 bg-bg-main rounded-sm flex items-center justify-center shrink-0 border border-border-color">
         {item.image ? (
           <img
@@ -376,22 +388,25 @@ function MenuItemRow({ item, onChange, onDelete }) {
           />
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-text-secondary font-semibold">
-              辛さ:
-            </span>
-            {[0, 1, 2, 3].map((n) => (
-              <button
-                key={n}
-                onClick={() => onChange(item._id, "spicyLevel", n)}
-                className={`w-7 h-7 rounded-full text-sm transition-all
-                  ${item.spicyLevel >= n && n > 0 ? "text-primary" : "text-border-color"}`}
-              >
-                <i className="fa-solid fa-pepper-hot"></i>
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-text-secondary font-semibold">
+            辛さ:
+          </span>
+          {[0, 1, 2, 3].map((n) => (
+            <button
+              key={n}
+              onClick={() => onChange(item._id, "spicyLevel", n)}
+              className={`text-lg transition-all ${
+                n === 0
+                  ? "text-xs text-text-secondary border border-border-color rounded px-2 py-0.5 hover:border-primary"
+                  : item.spicyLevel >= n
+                    ? "text-primary"
+                    : "text-border-color"
+              }`}
+            >
+              {n === 0 ? "なし" : <i className="fa-solid fa-pepper-hot"></i>}
+            </button>
+          ))}
         </div>
       </div>
 
